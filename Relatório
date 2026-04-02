@@ -1,0 +1,444 @@
+# Relatório Técnico – Protótipo Interativo de Interface Digital
+
+## 1. Introdução
+
+Neste projeto, desenvolvi um protótipo interativo de uma interface digital com foco nos princípios de Qualidade em Interação Humano-Computador (IHC). O objetivo principal foi criar uma aplicação funcional que permita ao usuário iniciar, acompanhar e concluir treinos físicos de forma simples, eficiente e compreensível.
+
+A proposta não foi apenas desenvolver uma interface visual, mas sim aplicar conceitos como usabilidade, feedback, prevenção de erros e eficiência, garantindo que o usuário consiga atingir seu objetivo com clareza e segurança.
+
+---
+
+## 2. Definição do Problema
+
+O problema identificado foi a dificuldade que usuários iniciantes têm ao começar a praticar exercícios físicos, principalmente por não saberem qual treino realizar, como iniciar e como acompanhar seu desempenho.
+
+Muitas aplicações existentes são complexas ou exigem conhecimento prévio, o que gera insegurança e abandono precoce.
+
+---
+
+## 3. Público-alvo
+
+O público-alvo definido para o sistema são:
+
+* Pessoas iniciantes em atividades físicas
+* Usuários entre 18 e 35 anos
+* Indivíduos que desejam praticar exercícios de forma simples e guiada
+* Usuários sem acompanhamento profissional direto
+
+---
+
+## 4. Objetivos da Interface
+
+Os principais objetivos da interface foram:
+
+* Permitir que o usuário inicie um treino de forma simples
+* Guiar o usuário durante toda a execução
+* Fornecer feedback claro sobre o que está acontecendo
+* Evitar confusão e reduzir erros
+* Registrar progresso de forma automática
+
+---
+
+## 5. Fundamentação Teórica
+
+Durante o desenvolvimento, apliquei conceitos importantes de IHC:
+
+### Usabilidade
+
+A interface foi projetada para ser simples e direta, com poucos elementos por tela, facilitando o entendimento e a navegação.
+
+### Eficácia
+
+O sistema permite que o usuário complete a tarefa principal (realizar um treino) do início ao fim sem interrupções.
+
+### Eficiência
+
+O fluxo foi reduzido ao essencial:
+Login → Escolha → Treino → Execução → Finalização
+Isso reduz o tempo necessário para iniciar a atividade.
+
+### Feedback
+
+O sistema informa constantemente o usuário:
+
+* Mensagens de erro (ex: “Preencha tudo”)
+* Tela de carregamento
+* Timer em tempo real
+* Barra de progresso
+* Mensagem motivacional ao final
+
+### Affordance
+
+Os botões possuem aparência clara de interação, com cores e estados visuais (selecionado, normal), indicando o que pode ser clicado.
+
+### Prevenção e tratamento de erros
+
+* O sistema verifica campos vazios no login
+* Impede continuar sem selecionar objetivo
+* Permite corrigir erros facilmente
+
+---
+
+## 6. Descrição do Protótipo
+
+O protótipo foi desenvolvido utilizando HTML, CSS e JavaScript, com armazenamento de dados em localStorage.
+
+Principais funcionalidades:
+
+* Sistema de login e cadastro
+* Escolha de objetivo (emagrecer, força, resistência)
+* Geração de treino automático
+* Execução com timer
+* Pausar e retomar treino
+* Registro de estatísticas
+* Exibição de progresso do usuário
+
+---
+
+## 7. Descrição dos Estados do Sistema
+
+O sistema apresenta diversos estados importantes:
+
+* Estado normal: telas padrão de navegação
+* Estado de carregamento: geração do treino
+* Estado de erro: mensagens de validação
+* Estado de sucesso: cadastro realizado e treino concluído
+
+Esses estados ajudam o usuário a entender o que está acontecendo em cada momento.
+
+---
+
+## 8. Mini Teste de Usabilidade
+
+Ainda não foi realizado o teste de usabilidade com usuários reais.
+
+Porém, o planejamento inclui:
+
+* Testar com pelo menos 2 usuários
+* Medir tempo para iniciar e concluir um treino
+* Contar número de erros cometidos
+* Verificar se a tarefa foi concluída
+* Coletar satisfação de 1 a 5
+
+---
+
+## 9. Análise Crítica
+
+O sistema atende bem aos requisitos principais de interação e funcionalidade, porém apresenta pontos que podem ser melhorados:
+
+* A prevenção de erros ainda pode ser aprimorada (ex: desabilitar botões até seleção)
+* Pequenos problemas de seleção de opções podem confundir o usuário
+* Interface pode melhorar a clareza visual em alguns momentos
+
+---
+
+## 10. Melhorias Futuras
+
+Com base na análise e nos requisitos ainda não atendidos, pretendo implementar:
+
+* Teste de usabilidade com usuários reais
+* Ajustes na interface com base nos testes
+* Melhor prevenção de erros (ex: bloqueio de ações inválidas)
+* Correção de inconsistências visuais
+* Salvamento automático de login
+
+---
+
+## 11. Considerações Finais
+
+O desenvolvimento deste protótipo permitiu aplicar na prática os conceitos de IHC, especialmente no que diz respeito à usabilidade e interação.
+
+O sistema já demonstra eficácia, eficiência e feedback adequado, porém ainda precisa evoluir na parte de validação completa do projeto, principalmente com testes reais e fundamentação mais aprofundada.
+
+Mesmo assim, o protótipo cumpre seu papel principal de demonstrar uma interface funcional e centrada no usuário.
+
+---
+
+## 12. Referências
+
+* Conteúdos abordados em sala de aula na disciplina de IHC
+* Princípios de usabilidade e interação humano-computador
+
+## 13. Descrição Técnica do Código e Funcionalidades
+
+Nesta seção, explico como o sistema foi implementado, detalhando as tecnologias utilizadas e o funcionamento de cada parte do código.
+
+---
+
+### Estrutura geral
+
+O protótipo foi desenvolvido utilizando três tecnologias principais:
+
+* **HTML**: responsável pela estrutura das telas
+* **CSS**: responsável pelo design e organização visual
+* **JavaScript**: responsável pela lógica, interatividade e controle do sistema
+
+---
+
+### Sistema de telas (navegação)
+
+Cada tela do sistema foi criada como uma `<div>` com a classe `screen`. A navegação entre telas é controlada pela função:
+
+```javascript
+function nextScreen(n){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById('screen'+n).classList.add('active');
+}
+```
+
+Foi utilizada a classe `active` no CSS para exibir apenas a tela atual (`display: flex`), enquanto as outras permanecem ocultas.
+
+Isso permite simular um aplicativo com múltiplas telas dentro de uma única página.
+
+---
+
+### Sistema de Login e Cadastro
+
+O login e cadastro foram implementados utilizando:
+
+* Inputs de usuário e senha
+* Armazenamento no **localStorage**
+
+Função de cadastro:
+
+```javascript
+localStorage.setItem(user, JSON.stringify({...}))
+```
+
+Função de login:
+
+```javascript
+const data = JSON.parse(localStorage.getItem(user));
+```
+
+O sistema valida:
+
+* Campos vazios
+* Existência do usuário
+* Senha correta
+
+Mensagens de erro são exibidas dinamicamente na interface.
+
+---
+
+### Alternância entre login e cadastro
+
+Foi utilizada uma variável de controle:
+
+```javascript
+let authMode = 'login';
+```
+
+E a função:
+
+```javascript
+function setMode(mode)
+```
+
+Essa função altera:
+
+* Texto da interface
+* Botões
+* Estado visual das abas
+
+---
+
+### Mostrar/ocultar senha
+
+Foi implementada uma funcionalidade de usabilidade com:
+
+```javascript
+function togglePassword(){
+ password.type = password.type === 'password' ? 'text' : 'password';
+}
+```
+
+Isso melhora a experiência do usuário ao digitar a senha.
+
+---
+
+### Seleção de objetivo
+
+Os objetivos (emagrecer, força, resistência) são definidos por botões.
+
+Função:
+
+```javascript
+function selectGoal(btn, goal)
+```
+
+Essa função:
+
+* Remove seleção anterior
+* Marca o botão clicado
+* Salva o objetivo escolhido na variável `selectedGoal`
+
+---
+
+### Validação antes de continuar
+
+Antes de gerar o treino, o sistema verifica:
+
+```javascript
+if(!selectedGoal){
+ errorMsg.textContent = 'Escolha um objetivo';
+ return;
+}
+```
+
+Isso evita fluxo inválido.
+
+---
+
+### Tela de carregamento (Loading)
+
+Foi implementado um estado de carregamento com:
+
+```javascript
+setTimeout(() => {
+ generateWorkout();
+ nextScreen(3);
+}, 1000);
+```
+
+Isso simula processamento e melhora a percepção de sistema.
+
+---
+
+### Geração de treino
+
+Os treinos são armazenados em um objeto:
+
+```javascript
+const workouts = {
+ emagrecer: [...],
+ forca: [...],
+ resistencia: [...]
+};
+```
+
+E exibidos dinamicamente com:
+
+```javascript
+document.createElement('div')
+```
+
+Cada exercício é inserido na tela como um "card".
+
+---
+
+### Execução do treino (Timer)
+
+O cronômetro foi implementado com:
+
+```javascript
+setInterval(updateTimer, 1000);
+```
+
+A função `updateTimer`:
+
+* Incrementa o tempo
+* Converte para minutos e segundos
+* Atualiza o display
+
+```javascript
+timer.textContent = ...
+```
+
+---
+
+### Barra de progresso
+
+A barra de progresso é atualizada dinamicamente:
+
+```javascript
+progressBar.style.width = (time % 100) + '%';
+```
+
+Isso fornece feedback visual ao usuário.
+
+---
+
+### Pausar e retomar treino
+
+Controle feito com a variável:
+
+```javascript
+let isRunning;
+```
+
+Função:
+
+```javascript
+function toggleTimer()
+```
+
+Ela:
+
+* Para o tempo
+* Retoma o tempo
+* Altera o texto do botão (Pausar/Retomar)
+
+---
+
+### Finalização do treino
+
+Ao finalizar:
+
+* O timer é interrompido
+* O progresso do usuário é salvo no localStorage
+* Uma frase motivacional aleatória é exibida
+
+```javascript
+const frase = motivacoes[Math.floor(Math.random() * motivacoes.length)];
+```
+
+---
+
+### Sistema de estatísticas (Perfil)
+
+Os dados são armazenados assim:
+
+```javascript
+stats: {
+ emagrecer: {count, totalTime},
+ ...
+}
+```
+
+Na tela de perfil:
+
+* Mostra número de treinos
+* Calcula média de tempo
+
+```javascript
+let media = s.count ? (s.totalTime / s.count).toFixed(1) : 0;
+```
+
+---
+
+### Reset do sistema
+
+A função `resetApp()`:
+
+* Zera o tempo
+* Limpa seleções
+* Reinicia a navegação
+
+---
+
+### Estilização (CSS)
+
+O CSS foi utilizado para:
+
+* Layout centralizado com `flexbox`
+* Design moderno com gradiente
+* Botões com estados visuais
+* Cartões para exercícios
+* Feedback visual (cores e destaques)
+
+---
+
+### Considerações técnicas
+
+O sistema foi desenvolvido de forma simples, mas funcional, utilizando conceitos importantes.
