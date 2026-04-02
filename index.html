@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>App WOD - Completo</title>
+
+<style>
+body {
+ font-family:'Segoe UI',sans-serif;
+ background:linear-gradient(135deg,#1f1c2c,#928dab);
+ display:flex;justify-content:center;align-items:center;
+ height:100vh;margin:0;
+}
+
+.screen {
+ width:350px;height:600px;
+ background:white;border-radius:25px;
+ padding:20px;
+ box-shadow:0 20px 50px rgba(0,0,0,0.4);
+ display:none;flex-direction:column;
+ justify-content:space-between;
+}
+
+.active {display:flex;}
+
+h2{text-align:center;margin:5px 0;}
+
+button{
+ padding:12px;border:none;border-radius:12px;
+ background:#6c63ff;color:white;
+ font-size:14px;cursor:pointer;margin-top:10px;
+}
+
+.option{background:#eee;color:black;}
+.selected{background:#6c63ff;color:white;}
+
+.card{
+ background:#f3f4ff;padding:12px;border-radius:12px;
+ margin:6px 0;text-align:center;
+}
+
+.timer{
+ font-size:32px;text-align:center;
+ color:#6c63ff;font-weight:bold;
+}
+
+.row{display:flex;gap:10px;}
+.message{text-align:center;color:red;}
+.success{color:green;text-align:center;}
+
+.progress{height:10px;background:#ddd;border-radius:10px;}
+.bar{height:10px;background:#6c63ff;width:0%;}
+
+input{
+ width:100%;padding:10px;border-radius:10px;
+ border:1px solid #ccc;margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="screenLogin" class="screen active">
+
+  <div style="display:flex;justify-content:space-around;">
+    <button id="tabLogin" class="selected" onclick="setMode('login')">Entrar</button>
+    <button id="tabRegister" class="option" onclick="setMode('register')">Cadastrar</button>
+  </div>
+
+  <h2 id="loginTitle">Entrar</h2>
+
+  <input id="username" placeholder="Usuário">
+
+  <div style="display:flex;">
+    <input id="password" type="password" placeholder="Senha">
+    <button onclick="togglePassword()">👁️</button>
+  </div>
+
+  <p id="loginError" class="message"></p>
+
+  <button id="mainBtn" onclick="handleAuth()">Entrar</button>
+</div>
+
+<!-- HOME -->
+<div id="screen1" class="screen">
+  <h2>Bem-vindo</h2>
+  <p style="text-align:center">Seu app de treinos inteligente</p>
+  <button onclick="goToStart()">Começar</button>
+  <button onclick="openProfile()" class="option">Ver progresso</button>
+</div>
+
+<!-- OBJETIVO -->
+<div id="screen2" class="screen">
+  <h2>Escolha seu objetivo</h2>
+  <button class="option" onclick="selectGoal(this,'emagrecer')">Emagrecer</button>
+  <button class="option" onclick="selectGoal(this,'forca')">Força</button>
+  <button class="option" onclick="selectGoal(this,'resistencia')">Resistência</button>
+
+  <p id="errorMsg" class="message"></p>
+
+  <div class="row">
+    <button onclick="nextScreen(1)">Voltar</button>
+    <button onclick="goToLoading()">Continuar</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="screenLoading" class="screen">
+  <h2>Gerando treino...</h2>
+  <p style="text-align:center">Carregando...</p>
+</div>
+
+<!-- TREINO -->
+<div id="screen3" class="screen">
+  <h2>Seu treino</h2>
+  <div id="workout"></div>
+
+  <div class="row">
+    <button onclick="nextScreen(2)">Voltar</button>
+    <button onclick="startWorkout()">Iniciar</button>
+  </div>
+</div>
+
+<!-- EXECUTANDO -->
+<div id="screen4" class="screen">
+  <h2>Treino em andamento</h2>
+
+  <div class="timer" id="timer">00:00</div>
+
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+
+  <div id="workoutRunning"></div>
+
+  <div class="row">
+    <button onclick="toggleTimer()" id="pauseBtn">Pausar</button>
+    <button onclick="finishWorkout()">Finalizar</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="screen5" class="screen">
+  <h2 class="success">Treino concluído!</h2>
+  <p id="motivacaoFinal" style="text-align:center;"></p>
+  <button onclick="resetApp()">Reiniciar</button>
+</div>
+
+<!-- PERFIL -->
+<div id="screenProfile" class="screen">
+  <h2>Perfil</h2>
+  <p id="profileName"></p>
+  <div id="stats"></div>
+  <button onclick="nextScreen(1)">Voltar</button>
+</div>
+
+<script>
+
+let selectedGoal=null;
+let time=0;
+let timerInterval=null;
+let isRunning=false;
+let currentUser=null;
+let authMode='login';
+
+const workouts={
+ emagrecer:["20 polichinelos","15 burpees","30 corrida"],
+ forca:["10 flexões","10 agachamentos","5 barras"],
+ resistencia:["30 agachamentos","20 abdominais","1 min prancha"]
+};
+
+const motivacoes = [
+ "🔥 Bom trabalho! Continue assim!",
+ "💪 Você está mais forte que ontem!",
+ "🚀 Não desista, você está evoluindo!",
+ "🏆 Disciplina leva ao resultado!",
+ "⚡ Cada treino conta!",
+ "🔥 Você venceu mais um dia!",
+ "💥 Continue, o resultado vem!"
+];
+
+function nextScreen(n){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById('screen'+n).classList.add('active');
+}
+
+/* LOGIN UI */
+
+function setMode(mode){
+ authMode=mode;
+
+ tabLogin.classList.toggle('selected',mode==='login');
+ tabRegister.classList.toggle('selected',mode==='register');
+
+ tabLogin.classList.toggle('option',mode!=='login');
+ tabRegister.classList.toggle('option',mode!=='register');
+
+ loginTitle.textContent=mode==='login'?'Entrar':'Cadastrar';
+ mainBtn.textContent=mode==='login'?'Entrar':'Cadastrar';
+
+ loginError.textContent='';
+}
+
+function handleAuth(){
+ authMode==='login'?login():register();
+}
+
+function togglePassword(){
+ password.type=password.type==='password'?'text':'password';
+}
+
+/* LOGIN */
+
+function register(){
+ const user=username.value;
+ const pass=password.value;
+
+ if(!user||!pass){
+  loginError.textContent='Preencha tudo';
+  return;
+ }
+
+ if(localStorage.getItem(user)){
+  loginError.textContent='Usuário já existe';
+  return;
+ }
+
+ localStorage.setItem(user,JSON.stringify({
+  password:pass,
+  stats:{
+   emagrecer:{count:0,totalTime:0},
+   forca:{count:0,totalTime:0},
+   resistencia:{count:0,totalTime:0}
+  }
+ }));
+
+ loginError.textContent='Cadastrado com sucesso!';
+}
+
+function login(){
+ const user=username.value;
+ const pass=password.value;
+
+ const data=JSON.parse(localStorage.getItem(user));
+
+ if(!data){
+  loginError.textContent='Usuário não existe';
+  return;
+ }
+
+ if(data.password!==pass){
+  loginError.textContent='Senha incorreta';
+  return;
+ }
+
+ currentUser=user;
+ loginError.textContent='';
+ nextScreen(1);
+}
+
+/* APP */
+
+function goToStart(){nextScreen(2);}
+
+function selectGoal(btn,goal){
+ document.querySelectorAll('#screen2 .option').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ selectedGoal=goal;
+ errorMsg.textContent='';
+}
+
+function goToLoading(){
+ if(!selectedGoal){
+  errorMsg.textContent='Escolha um objetivo';
+  return;
+ }
+ nextScreen('Loading');
+ setTimeout(()=>{generateWorkout();nextScreen(3);},1000);
+}
+
+function generateWorkout(){
+ workout.innerHTML='';
+ workoutRunning.innerHTML='';
+
+ workouts[selectedGoal].forEach(ex=>{
+  let d=document.createElement('div');
+  d.className='card';
+  d.textContent=ex;
+
+  workout.appendChild(d);
+  workoutRunning.appendChild(d.cloneNode(true));
+ });
+}
+
+function startWorkout(){
+ nextScreen(4);
+
+ const btn = document.getElementById('pauseBtn');
+ btn.textContent = 'Pausar';
+
+ startTimer();
+}
+
+function startTimer(){
+ clearInterval(timerInterval);
+ isRunning=true;
+ timerInterval=setInterval(updateTimer,1000);
+}
+
+function updateTimer(){
+ time++;
+ let m=Math.floor(time/60);
+ let s=time%60;
+
+ timer.textContent=String(m).padStart(2,'0')+":"+String(s).padStart(2,'0');
+ progressBar.style.width=(time%100)+'%';
+}
+
+function toggleTimer(){
+ const btn = document.getElementById('pauseBtn');
+
+ if(isRunning){
+  clearInterval(timerInterval);
+  isRunning = false;
+  btn.textContent = 'Retomar';
+ } else {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+  isRunning = true;
+  btn.textContent = 'Pausar';
+ }
+}
+
+function finishWorkout(){
+ clearInterval(timerInterval);
+
+ if(currentUser){
+  let data=JSON.parse(localStorage.getItem(currentUser));
+  data.stats[selectedGoal].count++;
+  data.stats[selectedGoal].totalTime+=time;
+  localStorage.setItem(currentUser,JSON.stringify(data));
+ }
+
+ const frase = motivacoes[Math.floor(Math.random() * motivacoes.length)];
+ document.getElementById('motivacaoFinal').textContent = frase;
+
+ nextScreen(5);
+}
+
+function resetApp(){
+ time=0;
+ timer.textContent='00:00';
+ progressBar.style.width='0%';
+ selectedGoal=null;
+
+ document.querySelectorAll('#screen2 .option')
+  .forEach(b=>b.classList.remove('selected'));
+
+ nextScreen(1);
+}
+
+/* PERFIL */
+
+function openProfile(){
+ if(!currentUser){
+  alert('Faça login');
+  return;
+ }
+
+ const data=JSON.parse(localStorage.getItem(currentUser));
+
+ profileName.textContent='Usuário: '+currentUser;
+ stats.innerHTML='';
+
+ for(let tipo in data.stats){
+  let s=data.stats[tipo];
+  let media=s.count?(s.totalTime/s.count).toFixed(1):0;
+
+  let div=document.createElement('div');
+  div.className='card';
+  div.innerHTML=
+   tipo.toUpperCase()+"<br>"+
+   "Treinos: "+s.count+"<br>"+
+   "Média: "+media+"s";
+
+  stats.appendChild(div);
+ }
+
+ nextScreen('Profile');
+}
+
+</script>
+
+</body>
+</html>
